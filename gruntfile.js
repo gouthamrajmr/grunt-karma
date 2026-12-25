@@ -1,13 +1,8 @@
 module.exports = function (grunt) {
-  var plugins = ['karma-mocha']
-  var browsers = []
-
-  if (process.env.TRAVIS) {
-    plugins.push('karma-firefox-launcher')
-    browsers.push('Firefox')
-  } else {
-    plugins.push('karma-chrome-launcher')
-    browsers.push('Chrome')
+  var plugins = ['karma-mocha', 'karma-chrome-launcher']
+  var browsers = ['ChromeHeadless']
+  if (process.env.KARMA_CHROME_NO_SANDBOX === '1') {
+    browsers = ['ChromeHeadlessNoSandbox']
   }
 
   grunt.initConfig({
@@ -73,7 +68,13 @@ module.exports = function (grunt) {
       options: {
         browsers: browsers,
         frameworks: ['mocha'],
-        plugins: plugins
+        plugins: plugins,
+        customLaunchers: {
+          ChromeHeadlessNoSandbox: {
+            base: 'ChromeHeadless',
+            flags: ['--no-sandbox']
+          }
+        }
       },
       single: {
         singleRun: true,

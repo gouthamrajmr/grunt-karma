@@ -3,13 +3,21 @@
 [![js-standard-style](https://img.shields.io/badge/code%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/karma-runner/grunt-karma)
  [![npm version](https://img.shields.io/npm/v/grunt-karma.svg?style=flat-square)](https://www.npmjs.com/package/grunt-karma) [![npm downloads](https://img.shields.io/npm/dm/grunt-karma.svg?style=flat-square)](https://www.npmjs.com/package/grunt-karma)
 
-[![Build Status](https://img.shields.io/travis/karma-runner/grunt-karma/master.svg?style=flat-square)](https://travis-ci.org/karma-runner/grunt-karma) [![Dependency Status](https://img.shields.io/david/karma-runner/grunt-karma.svg?style=flat-square)](https://david-dm.org/karma-runner/grunt-karma) [![devDependency Status](https://img.shields.io/david/dev/karma-runner/grunt-karma.svg?style=flat-square)](https://david-dm.org/karma-runner/grunt-karma?type=dev)
+> Grunt plugin for [Karma](https://github.com/karma-runner/karma).
 
+This fork maintains compatibility with Karma 4–6. Its CI installs the locked dependencies, checks foreground task error handling, and runs the Grunt suite in headless Chrome. Configuration failures in Karma 6 fail the Grunt task with the original error. Karma 4 and 5 parse their configuration through the server's legacy API.
 
-> Grunt plugin for [Karma](https://github.com/karma-runner/karma)
+## Develop this fork
 
-This current version uses `karma@^3.0.0`. For using older versions see the
-old releases of grunt-karma.
+Use Node.js 22 or 24 and install Chrome or Chromium.
+
+```sh
+npm ci --ignore-scripts
+node --test checks/foreground.test.cjs
+npm test
+```
+
+For Chromium, set `CHROME_BIN` to its executable path. To trace the plugin, follow [the Grunt task](tasks/grunt-karma.js) from merged options to Karma's server or runner. Compare the plugin-side regression checks with the browser integration suite in `test/`.
 
 ## Getting Started
 From the same directory as your project's Gruntfile and package.json, install
@@ -62,7 +70,7 @@ karma: {
     configFile: 'karma.conf.js',
     port: 9999,
     singleRun: true,
-    browsers: ['PhantomJS'],
+    browsers: ['ChromeHeadless'],
     logLevel: 'ERROR'
   }
 }
@@ -132,7 +140,7 @@ karma: {
   },
   continuous: {
     singleRun: true,
-    browsers: ['PhantomJS']
+    browsers: ['ChromeHeadless']
   },
   dev: {
     reporters: 'dots'
@@ -217,7 +225,7 @@ karma: {
   continuous: {
     configFile: 'config/karma.conf.js',
     singleRun: true,
-    browsers: ['PhantomJS']
+    browsers: ['ChromeHeadless']
   },
 }
 ```
