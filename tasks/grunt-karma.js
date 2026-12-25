@@ -8,7 +8,7 @@
 
 var runner = require('karma').runner
 var Server = require('karma').Server
-var parseConfig = require('karma').config.parseConfig
+var karmaMajor = Number(require('karma/package.json').version.split('.')[0])
 var path = require('path')
 var _ = require('lodash')
 
@@ -65,7 +65,7 @@ module.exports = function (grunt) {
 
     // Merge client.args
     if (this.data.client && _.isArray(this.data.client.args)) {
-      data.client.args = this.data.client.args.concat(options.client.args)
+      data.client.args = this.data.client.args.concat((options.client && options.client.args) || [])
     }
 
     if (data.configFile) {
@@ -137,22 +137,35 @@ module.exports = function (grunt) {
 
       backgroundProcess.send({ config: data })
       done()
-    } else {
-      var parsedConfig = parseConfig(
+      return
+    }
+
+    function start (config) {
+      var server = new Server(config, finished.bind(done))
+      server.start()
+    }
+
+    function fail (error) {
+      grunt.log.error(error)
+      done(false)
+    }
+
+    // Karma 4 and 5 parse a plain options object inside Server.
+    if (karmaMajor < 6) {
+      try {
+        start(data)
+      } catch (error) {
+        fail(error)
+      }
+      return
+    }
+
+    Promise.resolve().then(function () {
+      return require('karma').config.parseConfig(
         data.configFile,
         data,
         {promiseConfig: true, throwErrors: true}
       )
-      if (parsedConfig.then) {
-        parsedConfig.then(function (config) {
-          var server = new Server(config, finished.bind(done))
-          server.start()
-        })
-      } else {
-        // Support: Karma < 6
-        var server = new Server(data, finished.bind(done))
-        server.start()
-      }
-    }
+    }).then(start).catch(fail)
   })
 }
